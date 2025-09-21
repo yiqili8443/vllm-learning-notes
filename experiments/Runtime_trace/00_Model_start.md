@@ -138,3 +138,9 @@ Depends on the usage context, different configurations will be applied:
 | OPENAI_API_SERVER | Similar to API_SERVER, but with OpenAI-compatible endpoints. | Similar to API_SERVER. | Similar to API_SERVER. | Similar to API_SERVER. | Similar to API_SERVER. |
 | OPENAI_BATCH_RUNNER | One-time run, shuts down after completion. | Write errors to batch result or raise directly. | Record overall throughput and total runtime. | On-demand initialization, may optimize for batch size. | No HTTP server started. |
 | ENGINE_CONTEXT | Does not auto-start, must be manually controlled. | Raise exceptions directly (good for debugging). | Record local logs, no monitoring export. | Load on demand, no warm-up required. | No health checks, no multi-tenant control, no Ray cluster. |
+
+### Started
+
+After started, there will be multiple threads running:
+
+![model_start](images/model_start_01.png)
