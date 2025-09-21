@@ -33,6 +33,14 @@ git clone https://github.com/yiqili8443/vllm-learning-notes.git
 cd  vllm-learning-notes
 ```
 
+## To-do List
+
+- [ ] Model inference process.
+- [ ] System architecture and module interactions.
+- [ ] Class diagrams and key data structures.
+- [ ] Scheduling, batching, paged attention, etc.
+- [ ] vLLM and ray integration.
+
 ## Connect with Me
 
 If you find this useful or want to discuss LLM infrastructure, please feel free to reach out to me at [yiqili8443@gmail.com](mailto:yiqili8443@gmail.com).
