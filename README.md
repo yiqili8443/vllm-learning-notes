@@ -35,10 +35,15 @@ cd  vllm-learning-notes
 
 ## To-do List
 
-- [ ] Model inference process.
+- [x] Model inference process.
 - [ ] System architecture and module interactions.
 - [ ] Class diagrams and key data structures.
-- [ ] Scheduling, batching, paged attention, etc.
+- [ ] Key issues:
+    - [ ] Scheduling
+    - [ ] Batching
+    - [ ] Paged attention and KV cache
+    - [ ] CUDA graph dispatch
+    - [ ] Model inference details(layer execution, memory management, communication, etc.)
 - [ ] vLLM and ray integration.
 
 ## Connect with Me
