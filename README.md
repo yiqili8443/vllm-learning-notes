@@ -44,7 +44,16 @@ cd  vllm-learning-notes
     - [ ] Paged attention and KV cache
     - [ ] CUDA graph dispatch
     - [ ] Model inference details(layer execution, memory management, communication, etc.)
-- [ ] vLLM and ray integration.
+    - [ ] Automatic prefix cache
+    - [ ] Continuous batching
+    - [ ] PD disaggregation
+    - [ ] Flash attention
+    - [ ] Multi-head latent attention
+- [ ] Communication logic (RPC/Ray)
+- [ ] vLLM and Ray integration
+- [ ] vLLM operator/kernel implementation
+- [ ] vLLM PR detailed analysis 
+- [ ] vLLM finetuning experiments
 
 ## Connect with Me
 
