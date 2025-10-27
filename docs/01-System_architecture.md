@@ -2,6 +2,13 @@
 
 ## Table of Contents
 
+* [Main Modules and Classes](#main-modules-and-classes)
+    * [v1/engine](#v1/engine)
+    * [v1/core](#v1/core)
+    * [v1/executor](#v1/executor)
+    * [v1/worker](#v1/worker)
+* [Data Flow Process](#data-flow-process)
+
 ## Main Modules and Classes
 
 `vllm/v1` is the v1 version of vLLM engine. The main components of vLLM v1 engine are `engine`, `core`, `executor` and `worker`.
@@ -124,63 +131,199 @@ F --> I
 
 ### v1/core
 
-The `core` module implements the scheduling and memory management logic for vLLM. 
+The `core` module implements the **KV cache management, requests scheduling and memory block management** logic for vLLM. It connects the frontend request input to the backend model inference process.
 
-* Key responsibilities:
-    * Manages KV cache pages (implements the Paged Attention mechanism)
-    * Controls GPU memory allocation and tensor layout
+* Key modules:
+    * KV cache management:
+        * `kv_cache_manager.py`
+        * `kv_cache_coordinator.py`
+        * `encoder_cache_manager.py`
+    * Scheduler(`sched/`):
+        * `interface.py` - define the scheduler interface
+        * `scheduler.py` - implement the scheduler
+        * `request_queue.py` - manage the request queue
+        * `output.py` - process the scheduler output
+    * Memory block management:
+        * `memory_block_manager.py` - memory pool management
 
-* Core classes:
-    TODO: `Scheduler`
-    TODO: `KVCacheManager`
+* Key classes:
+    * `KVCacheManager`
+        * Manage the allocation and release of KV cache, as well as the prefix cache
+        * Initialize KV cache config and block size
+        * Manage the prefix cache statistics
+        * Find cache hits through the coordinator
+        * Support spec decode proposers such as eagle
+    * `Scheduler`: decides which requests to process during each cycle
+        * Implement FCFS and priority scheduling strategies
+        * Manage the running and waiting queue
+        * Process KV connector for distributed KV values transfer
+        * Manage encoder cache and speculate decoding
+    * `BlockPool`: manages the allocate and release of GPU memory blocks
+        * Maintain a free block list
+        * Implement hash map to map block hash to block
+        * Supports prefix cache and block recycling
 
-TODO: relationship of modules
+* Request process process:
+
+```mermaid
+graph TD
+
+A["Scheduler"]
+B["KVCacheManager"]
+C["BlockPool"]
+D["Model inference"]
+
+A --> |new request| B
+B --> |allocate block| C
+B --> |cache status| D
+```
+
+* Cache management process:
+
+```mermaid
+graph TD
+
+A["KVCacheManager"]
+B["BlockPool"]
+
+A --> |prefix cache hit| B
+```
+
+* Memory management process:
+
+```mermaid
+graph TD
+
+A["BlockPool"]
+B["KVCacheManager"]
+C["KVCacheManager<br>coordinator"]
+
+B --> |allocate block| A
+B --> |free block| A
+
+C --> |monitor| A
+```     
 
 ### v1/executor
 
-The `executor` module is the core interface that the engine calls to actually run a batch on GPU.
+The `executor` module is the distributed executor for vLLM inference engine, and is responsible for managing the worker process, coordinating the distributed calculation, processing model execution requests. It connects the sheduler and the worker that actually performs the model execution.
 
-* Key responsibilities:
-    * Accepts `ExecuteModelRequest` from `engine`
-    XXX: is it true? Verify.
-    * Converts it into model tensors
-    XXX: which function?
-    * Runs model forward pass
-    XXX: which function?
-    * Returns `ExecuteModelResponse` with generated logits/tokens
-    XXX: verify
+* Key modules:
+    * `abstract.py` - define the abstract interface of executor and factory methods
+    * `multiproc_executor.py` - implement the multi-process executor
+    * `ray_distributed_executor.py` - implement the distributed executor with Ray
 
-* Core classes:
-    * `Executor`
+* Key classes:
+    * `Executor` - abstract base class for executor, define the interface
+        * Provides executor's factory methods
+        * Define methods for KV cache initialization
+        * Supports model execution in synchronous and asynchronous modes
+        * Handle failure callbacks
+    * `MultiprocExecutor` - model executor based on multiprocessing
+        * Create and manage worker process using Python's multiprocessing module
+        * Communicate using message queue
+        * Supports tensor parallel (tp) and pipeline parallel (pp)
+        * Implements worker process health monitoring and failure recovery
+    * `RayDistributedExecutor` - distributed model executor based on Ray framework
+        * Utilize Ray's distributed computing capabilities
+        * Supports compiled DAG optimization
+        * Provides KV connector output aggregation for all workers
+        * Supports dynamic distributed environment reconfiguration
+    * `WorkerProc` - Wrapper for worker process
+        * Create and manage single worker process
+        * Hanlde communication and synchronization between worker processes
+        * Manage worker process lifecycle
 
-TODO: relationship of modules
+* Class relationship
 
-TODO: work process
+```mermaid
+classDiagram
 
+    class Executor{
+        + get_class(cls, backend: str) -> Executor
+        + collective_rpc(method: str, args: List[Any]) -> List[Any]
+    }
+    class MultiprocExecutor{}
+    class RayDistributedExecutor{}
+
+    Executor <|-- MultiprocExecutor
+    Executor <|-- RayDistributedExecutor
+```
+
+* Data flow:
+
+```mermaid
+graph TD
+
+A["Scheduler"]
+B["Executor"]
+C["Worker"]
+
+A --> |SchedulerOutput| B
+B --> C
+C --> |WorkerOutput| B
+```
+
+* Some key points:
+    * `Executor` calls `collective_rpc` to call the functions of the `Worker`
 
 ### v1/worker
 
-The `worker` module is the runtime process that manages GPUs and actually performs computation. In multi-GPU or distributed setups, each worker handles a shard of the model or a subset of requests.
+The `worker` module is responsible for actually running the model inference on different target hardware. It implements device-irrelated abstract interfaces and supports hardware platforms such as GPU, CPU, and TPU, provides a unified executing environment for distributed inference.
 
-XXX: Each worker represents a GPU?
+* Key classes:
+    * `WorkerBase`: Abstract class for worker
+    * `WorkerWrapperBase`: Wrap the working process, responsible for the lazy loading and lifecycle management of the worker
 
-* Key responsibilities:
-    * Initializes model weights
-    * Listen for tasks from the engine (via RPC or Ray)
-    * Launch an `Executor` instance locally
-    XXX: is it true?
-    * Return results to the engine
-    XXX: verify the relationship
+```mermaid
+classDiagram
 
-* Core classes:
-    TODO: `Worker`
-    TODO: `InputBatch`
-    TODO: `GPUModelRunner`
-    TODO: `BlockTable`
+class WorkerBase{}
+class WorkerWrapperBase{}
+class Worker{}
+class CPUWorker{}
+class TPUWorker{}
+class XPUWorker{}
 
-TODO: relationship of modules
+class GPUModelRunner{}
+class CPUModelRunner{}
+class TPUModelRunner{}
+class XPUModelRunner{}
 
-TODO: work process
+WorkerBase <|-- Worker
+Worker <|-- CPUWorker
+Worker <|-- XPUWorker
+WorkerWrapperBase --> WorkerBase
+Worker --> GPUModelRunner
+CPUWorker --> CPUModelRunner
+TPUWorker --> TPUModelRunner
+XPUWorker --> XPUModelRunner
+
+CPUModelRunner --|> GPUModelRunner
+
+```
+p.s. TPUWorker and TPUModelRunner are implemented separately
+
+* GPU Worker(`Worker`) has the following functionalities:
+    * Sleep/wake_up technique to manage memory usage
+    * Capture CUDA graph and optimization to speed up inference
+    * Manage GPU memory through `cuMemAllocator`
+    * Initialize distributed model inference environment and support model parallel (mp) and data parallel (dp)
+
+* GPU Model Runner(`GPUModelRunner`) is the actual class that executes the model inference on GPU. It supports:
+    * Support multiple attention backends
+    * Micro-batching through `UBatchWrapper`
+    * Use `CUDAGraphWrapper` to optimize inference speed
+    * Support multi-modal inputs (e.g., images, audio)
+
+* Inner coorperations:
+    * `Worker` manages `ModelRunner` while `ModelRunner` do the actual model inference.
+    * `ModelRunner` uses `BlockTable` to manage KV cache
+
+* Distribution coordinating:
+    * Initialize distributed communication using `init_distributed_environment()`
+    * Supports model parallel (mp), data parallel (dp) and pipeline parallel (pp)
+    * Support cross-node KV cache sharing through KV connector
 
 ## Data Flow Process
 

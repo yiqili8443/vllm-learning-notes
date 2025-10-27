@@ -36,8 +36,8 @@ cd  vllm-learning-notes
 ## To-do List
 
 - [x] Model inference process.
-- [ ] System architecture and module interactions.
-- [ ] Class diagrams and key data structures.
+- [x] System architecture and module interactions.
+- [x] Class diagrams and key data structures.
 - [ ] Key issues:
     - [ ] Scheduling
     - [ ] Batching
