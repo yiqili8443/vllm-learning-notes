@@ -35,25 +35,27 @@ cd  vllm-learning-notes
 
 ## To-do List
 
-- [x] Model inference process.
-- [x] System architecture and module interactions.
-- [x] Class diagrams and key data structures.
-- [ ] Key issues:
-    - [ ] Scheduling
-    - [ ] Batching
-    - [ ] Paged attention and KV cache
-    - [ ] CUDA graph dispatch
-    - [ ] Model inference details(layer execution, memory management, communication, etc.)
-    - [ ] Automatic prefix cache
+- [x] Basics:
+    - [x] Model inference process.
+    - [x] System architecture and module interactions.
+    - [x] Class diagrams and key data structures.
+- [ ] Key Components Dive Deep:
+    - [x] Scheduling
+    - [ ] KV Cache and KV Cache Management
+    - [ ] Worker and Model Execution
+- [ ] Key Features:
+    - [ ] Paged Attention
     - [ ] Continuous batching
     - [ ] PD disaggregation
     - [ ] Flash attention
-    - [ ] Multi-head latent attention
-- [ ] Communication logic (RPC/Ray)
-- [ ] vLLM and Ray integration
-- [ ] vLLM operator/kernel implementation
-- [ ] vLLM PR detailed analysis 
-- [ ] vLLM finetuning experiments
+    - [ ] Flash Decoding
+    - [ ] KV Cache Compression
+    - [ ] FlashInfer & Multi-head Latent Attention
+- [ ] Model Inference Infrastructure:
+    - [ ] Communication logic (RPC/Ray)
+- [ ] Advanced Topics:
+    - [ ] vLLM operator/kernel implementation
+    - [ ] vLLM PR detailed analysis 
 
 ## Connect with Me
 
