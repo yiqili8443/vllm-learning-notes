@@ -96,12 +96,18 @@ Items marked `[~]` are partially covered.
 
 > Goal: Understand the core innovation of vLLM — PagedAttention — and how it enables non-contiguous KV cache management.
 
-- [ ] 4.1 PagedAttention concept: analogy to OS virtual memory and paging
-- [ ] 4.2 Block table: mapping logical token positions to physical KV cache blocks
-- [ ] 4.3 `block_size` parameter: why 16 is default, tradeoffs of different sizes
-- [ ] 4.4 PagedAttention kernel: CUDA implementation overview (read from non-contiguous blocks)
-- [ ] 4.5 PagedAttention v1 vs v2: what changed and why
-- [ ] 4.6 Prefix cache + PagedAttention: how shared prefix blocks are handled during attention
+- [x] 4.1 PagedAttention concept: analogy to OS virtual memory and paging
+    - File: `docs/04-PagedAttention.md` §1
+- [x] 4.2 Block table: mapping logical token positions to physical KV cache blocks
+    - File: `docs/04-PagedAttention.md` §2.3 (KV Cache块映射关系)
+- [x] 4.3 `block_size` parameter: why 16 is default, tradeoffs of different sizes
+    - File: `docs/04-PagedAttention.md` §1 (block_size=16)
+- [x] 4.4 PagedAttention kernel: CUDA implementation overview (read from non-contiguous blocks)
+    - File: `docs/04-PagedAttention.md` §2.3 (reshape_and_cache_kernel 完整代码分析)
+- [~] 4.5 PagedAttention v1 vs v2: what changed and why
+    - File: `docs/04-PagedAttention.md` §2.2 (binding 层提及 v1/v2/rocm 变体)
+- [~] 4.6 Prefix cache + PagedAttention: how shared prefix blocks are handled during attention
+    - File: `docs/04-PagedAttention.md` §1 (prefix caching 概念提及)
 - [ ] 4.7 Sliding window attention: how it works and when it's used
 - [ ] 4.8 Cross-attention: encoder-decoder models (e.g., Whisper)
 
@@ -220,11 +226,13 @@ Items marked `[~]` are partially covered.
     - [x] Prefix caching mechanism.
     - [x] KVCacheCoordinator.
     - [ ] Memory accounting and block lifecycle.
-- [ ] PagedAttention (Not started):
-    - [ ] Core concept and OS analogy.
-    - [ ] Block table and physical mapping.
-    - [ ] Kernel implementation (v1/v2).
-    - [ ] Interaction with prefix caching.
+- [~] PagedAttention (In progress — core content documented):
+    - [x] Core concept and OS analogy.
+    - [x] Block table and physical mapping.
+    - [x] Kernel implementation (reshape_and_cache_kernel, vectorized writes).
+    - [~] PagedAttention v1 vs v2 comparison.
+    - [~] Interaction with prefix caching.
+    - [ ] Sliding window and cross-attention.
 - [ ] Worker & Model Execution (Partially started):
     - [x] High-level execution flow.
     - [x] Qwen3 model forward process.
